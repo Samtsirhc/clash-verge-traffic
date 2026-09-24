@@ -1,0 +1,164 @@
+.traffic-page {
+  --traffic-ink: #142143;
+  --traffic-muted: #7383a2;
+  --traffic-line: #e4eaf5;
+  --traffic-paper: #fff;
+  --traffic-soft: #f7f9fd;
+  --traffic-blue: #3477ff;
+  --traffic-selected: #edf3ff;
+  --traffic-badge: #eef2f9;
+  --traffic-green-bg: #e2f7f0;
+  --traffic-green: #00a577;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: linear-gradient(135deg, #f7faff, #f4f7fb);
+  color: var(--traffic-ink);
+  font: 14px / 1.5 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  container-type: inline-size;
+
+  &.traffic-dark {
+    --traffic-ink: #e2e9fa;
+    --traffic-muted: #9baac6;
+    --traffic-line: #303b50;
+    --traffic-paper: #202838;
+    --traffic-soft: #242e40;
+    --traffic-selected: #253858;
+    --traffic-badge: #303c53;
+    --traffic-green-bg: #193e38;
+    --traffic-green: #47cfa8;
+    background: #192131;
+  }
+
+  .MuiButton-root, .MuiInputBase-root, .MuiTypography-root, .MuiTableCell-root, .MuiButtonBase-root {
+    font-family: inherit;
+  }
+
+  .MuiButton-root {
+    text-transform: none;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .MuiButton-outlined, .MuiOutlinedInput-notchedOutline { border-color: #d8e2f3; }
+  .MuiButton-outlined { color: var(--traffic-ink); background: var(--traffic-paper); }
+  .MuiInputBase-root { color: var(--traffic-ink); font-size: 14px; background: var(--traffic-paper); border-radius: 8px; }
+  .MuiInputBase-input::placeholder { color: var(--traffic-muted); opacity: 1; }
+  .MuiSelect-icon, .MuiInputAdornment-root { color: var(--traffic-muted); }
+  .MuiTableSortLabel-root.Mui-active, .MuiTableSortLabel-root:hover, .MuiTableSortLabel-icon { color: var(--traffic-ink); }
+  .MuiButtonBase-root:focus-visible { outline: 3px solid #8eb5ff; outline-offset: 2px; }
+}
+
+.traffic-content { max-width: 1480px; min-height: 100%; padding: 22px 24px 16px; margin: 0 auto; display: flex; flex-direction: column; box-sizing: border-box; }
+.traffic-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.traffic-heading h1 { font-size: 28px; line-height: 1.35; font-weight: 700; margin: 0 0 3px; letter-spacing: 1px; }
+.traffic-heading p { margin: 0; color: var(--traffic-muted); font-size: 15px; }
+.traffic-page .traffic-status { color: var(--traffic-ink); padding: 8px 0 8px 12px; gap: 8px; font-size: 14px; }
+.traffic-status > .MuiSvgIcon-root { font-size: 15px; color: var(--traffic-muted); }
+.traffic-status-dot { width: 9px; height: 9px; border-radius: 50%; background: #09b782; box-shadow: 0 0 0 3px #0bb9870b; }
+.traffic-status.is-warning .traffic-status-dot { background: #e7a22b; }
+.traffic-toolbar, .traffic-tools { display: flex; align-items: center; gap: 12px; }
+.traffic-toolbar { justify-content: space-between; flex-wrap: wrap; }
+.traffic-periods { display: flex; padding: 3px; border: 1px solid #d9e3f5; border-radius: 8px; background: var(--traffic-paper); }
+.traffic-periods .MuiButtonBase-root { min-width: 68px; padding: 8px 13px; border-radius: 5px; font-size: 14px; color: #506689; }
+.traffic-periods .MuiButtonBase-root.is-active { background: var(--traffic-blue); color: #fff; box-shadow: 0 2px 5px #3477ff25; }
+.traffic-periods .MuiButtonBase-root:not(.is-active):hover { background: var(--traffic-soft); }
+.traffic-tools > .MuiInputBase-root { min-width: 166px; height: 43px; }
+.traffic-tools > .MuiButton-root { height: 43px; padding: 0 16px; font-size: 14px; }
+.traffic-range { margin: 7px 0 14px; color: var(--traffic-muted); font-size: 13px; }
+.traffic-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+.traffic-page .traffic-card { border: 1px solid var(--traffic-line); border-radius: 11px; background: var(--traffic-paper); padding: 22px 15px; min-height: 105px; gap: 14px; justify-content: flex-start; text-align: left; transition: border-color .15s, background .15s; }
+.traffic-page .traffic-card:hover { border-color: #a8c2f7; }
+.traffic-page .traffic-card.is-selected { border-color: var(--traffic-blue); box-shadow: inset 0 0 0 .5px var(--traffic-blue); background: var(--traffic-selected); }
+.traffic-card-icon { display: flex; flex-shrink: 0; width: 55px; height: 55px; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(140deg, #edf3ff, #e5eeff); color: #0766ff; }
+.traffic-card-icon .MuiSvgIcon-root { font-size: 32px; }
+.traffic-card.is-direct .traffic-card-icon { background: #dff3ee; color: #00a476; }
+.traffic-card.is-direct .traffic-card-icon .MuiSvgIcon-root { transform: rotate(-38deg); font-size: 38px; }
+.traffic-card-copy { display: block; min-width: 0; }
+.traffic-card-label { display: block; color: #5b7096; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 7px; }
+.traffic-card strong { display: block; margin-top: 4px; font-size: 25px; line-height: 1.3; font-weight: 650; color: var(--traffic-ink); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.6px; }
+.traffic-card .traffic-card-check { position: absolute; top: 10px; right: 10px; font-size: 19px; color: var(--traffic-blue); background: #fff; border-radius: 50%; }
+.traffic-more { min-height: 34px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.traffic-page .traffic-more .MuiButton-root { color: var(--traffic-muted); }
+.traffic-page .traffic-table-panel { background: var(--traffic-paper); border: 1px solid var(--traffic-line); border-radius: 10px; overflow: hidden; color: var(--traffic-ink); }
+.traffic-filterbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+.traffic-filter, .traffic-table-tools { display: flex; align-items: center; gap: 10px; }
+.traffic-filter { color: #50668c; white-space: nowrap; }
+.traffic-filter-tag { padding: 5px 15px; border-radius: 7px; background: #eaf1ff; color: #1264f4; font-weight: 600; }
+.traffic-table-tools { gap: 18px; color: var(--traffic-muted); }
+.traffic-table-tools .MuiTextField-root { width: 185px; }
+.traffic-table-tools input { padding: 8px 0; font-size: 12px; }
+.traffic-table-tools .MuiOutlinedInput-notchedOutline { border-color: var(--traffic-line); }
+.traffic-group-count { font-size: 13px; white-space: nowrap; }
+.traffic-table { table-layout: fixed; }
+.traffic-page .traffic-table .MuiTableCell-root { border-color: var(--traffic-line); color: var(--traffic-ink); font-size: 14px; padding: 15px 16px; font-variant-numeric: tabular-nums; }
+.traffic-page .traffic-table .MuiTableCell-head { background: var(--traffic-paper); color: #607598; font-size: 13px; padding: 11px 16px; border-top: 1px solid var(--traffic-line); font-weight: 500; }
+.traffic-table .MuiTableSortLabel-root { white-space: nowrap; }
+.traffic-table .MuiTableSortLabel-icon { font-size: 13px; margin-right: -5px; margin-left: 4px; }
+.traffic-page .traffic-table .MuiTableCell-head:first-child { padding-left: 30px; }
+.traffic-page .traffic-table .traffic-app-row > .MuiTableCell-root:first-child { padding: 0 12px; }
+.traffic-app-button { display: flex; justify-content: flex-start !important; text-align: left; min-height: 68px; gap: 12px; width: 100%; padding: 8px 0 !important; }
+.traffic-chevron { flex-shrink: 0; font-size: 20px !important; transform: rotate(-90deg); transition: transform .15s; }
+.traffic-chevron.is-open { transform: rotate(0); }
+.traffic-app-icon { display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; flex-shrink: 0; }
+.traffic-app-icon img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.traffic-app-icon > .MuiSvgIcon-root { background: var(--traffic-badge); padding: 6px; border-radius: 9px; box-sizing: content-box; font-size: 22px; color: #6277a0; }
+.traffic-app-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.traffic-process-count { color: #657b9f; border-radius: 6px; background: var(--traffic-badge); padding: 3px 9px; font-size: 11px; white-space: nowrap; }
+.traffic-total { font-weight: 600 !important; }
+.traffic-page .traffic-table .traffic-collapse-row > .MuiTableCell-root { padding: 0; border: 0; }
+.traffic-page .traffic-table .traffic-app-row.is-expanded > .MuiTableCell-root { border-bottom-color: transparent; }
+.traffic-activities { background: var(--traffic-soft); border: 1px solid var(--traffic-line); border-radius: 8px; margin: 0 10px 10px; padding: 0 8px; }
+.traffic-activity { display: grid; grid-template-columns: 49% 16% 16% 19%; align-items: center; min-height: 72px; }
+.traffic-activity + .traffic-activity { border-top: 1px solid var(--traffic-line); }
+.traffic-activity-description { display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 30px; min-width: 0; }
+.traffic-activity-copy { min-width: 0; }
+.traffic-activity-copy strong { display: block; font-size: 13px; font-weight: 500; }
+.traffic-activity-copy > span { display: block; font-size: 11px; color: var(--traffic-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.traffic-number { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; font-size: 13px; }
+.traffic-activity-total { position: relative; padding-right: 30px; }
+.traffic-activity-total .MuiIconButton-root { position: absolute; right: -6px; top: -5px; color: var(--traffic-muted); }
+.traffic-excluded { border-top: 1px solid var(--traffic-line); padding: 12px 8px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--traffic-muted); }
+.traffic-excluded .MuiSvgIcon-root, .traffic-footer .MuiSvgIcon-root { font-size: 18px; }
+.traffic-footer { margin-top: auto; padding-top: 28px; color: var(--traffic-muted); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+.traffic-dialog .MuiPaper-root { border-radius: 14px; font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif; }
+.traffic-dialog .MuiTypography-root, .traffic-dialog .MuiButton-root { font-family: inherit; }
+
+@container (max-width: 1000px) {
+  .traffic-content { padding: 20px; }
+  .traffic-toolbar { gap: 10px; }
+  .traffic-periods .MuiButtonBase-root { min-width: 59px; padding: 8px 10px; }
+  .traffic-tools { gap: 8px; }
+  .traffic-tools > .MuiInputBase-root { min-width: 140px; }
+  .traffic-card-icon { width: 45px; height: 45px; }
+  .traffic-page .traffic-card { gap: 10px; padding: 20px 12px; }
+  .traffic-card strong { font-size: clamp(21px, 2.5cqw, 25px); }
+  .traffic-table-tools .MuiTextField-root { width: 160px; }
+  .traffic-process-count { font-size: 10px; padding: 3px 6px; }
+  .traffic-app-button { gap: 9px; }
+  .traffic-activity-description { padding-left: 20px; gap: 8px; }
+}
+
+.traffic-dark {
+  .traffic-periods, .MuiButton-outlined, .MuiOutlinedInput-notchedOutline { border-color: var(--traffic-line); }
+  .traffic-card-label, .traffic-filter, .traffic-periods .MuiButtonBase-root:not(.is-active), .traffic-process-count, .traffic-table .MuiTableCell-head { color: var(--traffic-muted); }
+  .traffic-filter-tag { background: #293e63; color: #9cc0ff; }
+  .traffic-card-icon { background: #2b3f65; color: #85b3ff; }
+  .traffic-card.is-direct .traffic-card-icon { background: var(--traffic-green-bg); color: var(--traffic-green); }
+}
+@container (max-width: 760px) {
+  .traffic-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .traffic-heading h1 { font-size: 25px; }
+  .traffic-content { padding: 16px; }
+  .traffic-process-count { display: none; }
+  .traffic-group-count { font-size: 12px; }
+  .traffic-table-tools { flex: 1; justify-content: space-between; }
+  .traffic-page .traffic-table .MuiTableCell-root { padding: 12px 8px; font-size: 12px; }
+  .traffic-page .traffic-table .MuiTableCell-head { padding: 10px 8px; font-size: 12px; }
+  .traffic-app-name { font-size: 13px; }
+  .traffic-app-icon { width: 28px; height: 28px; }
+  .traffic-app-button { gap: 5px; }
+  .traffic-route { margin-left: 0; font-size: 10px; }
+  .traffic-activity-description { flex-wrap: wrap; padding-left: 6px; }
+  .traffic-number { font-size: 11px; }
+}

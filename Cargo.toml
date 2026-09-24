@@ -1,5 +1,6 @@
 [workspace]
 members = [
+  "crates/clash-verge-traffic",
   "src-tauri",
   "crates/clash-verge-draft",
   "crates/clash-verge-media-unlock",
@@ -99,6 +100,9 @@ socket2 = "0.6.5"
 deelevate = "0.2.0"
 windows-sys = { version = "0.61.2", features = [
   "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
   "Win32_NetworkManagement_IpHelper",
   "Win32_Networking_WinSock",
   "Win32_Security",

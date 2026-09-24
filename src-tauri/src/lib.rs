@@ -118,6 +118,10 @@ mod app_init {
 
     pub fn generate_handlers() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
         tauri::generate_handler![
+            crate::core::traffic::traffic_report,
+            crate::core::traffic::traffic_status,
+            crate::core::traffic::traffic_app_icon,
+            crate::core::traffic::traffic_set_group,
             tauri_plugin_clash_verge_sysinfo::commands::get_system_info,
             tauri_plugin_clash_verge_sysinfo::commands::get_app_uptime,
             tauri_plugin_clash_verge_sysinfo::commands::export_diagnostic_info,
@@ -304,6 +308,7 @@ pub fn run() -> std::process::ExitCode {
             // Always attempt the startup stage, even if pre-init degraded.
             if let Err(panic) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 resolve::resolve_setup_async();
+                crate::core::traffic::start();
                 resolve::resolve_setup_sync();
                 resolve::init_signal();
             })) {
