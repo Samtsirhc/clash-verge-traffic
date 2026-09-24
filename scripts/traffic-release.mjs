@@ -4,6 +4,29 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
+export function publicManifest(manifest, release, config) {
+  const tag = `traffic-v${config.version}`
+  assert.equal(release.tag_name, tag)
+  const result = structuredClone(manifest)
+  for (const platform of Object.values(result.platforms)) {
+    const asset = release.assets.find(
+      (item) =>
+        item.url === platform.url ||
+        `https://github.com/${config.repository}/releases/download/${tag}/${encodeURIComponent(item.name)}` ===
+          platform.url,
+    )
+    assert.ok(asset, 'Updater asset must belong to this release')
+    assert.equal(
+      asset.url,
+      `https://api.github.com/repos/${config.repository}/releases/assets/${asset.id}`,
+    )
+    assert.equal(path.basename(asset.name), asset.name)
+    assert.match(asset.name, /setup\.exe$/i)
+    platform.url = `https://github.com/${config.repository}/releases/download/${tag}/${encodeURIComponent(asset.name)}`
+  }
+  return result
+}
+
 export function validateManifest(manifest, config, directory) {
   assert.equal(
     manifest.version,
@@ -86,13 +109,19 @@ if (
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   const config = check()
-  if (process.argv[2] === 'verify-assets') {
+  if (['verify-assets', 'prepare-assets'].includes(process.argv[2])) {
     const directory = process.argv[3]
-    validateManifest(
-      JSON.parse(fs.readFileSync(path.join(directory, 'latest.json'))),
-      config,
-      directory,
-    )
+    const filename = path.join(directory, 'latest.json')
+    let manifest = JSON.parse(fs.readFileSync(filename))
+    if (process.argv[2] === 'prepare-assets')
+      manifest = publicManifest(
+        manifest,
+        JSON.parse(fs.readFileSync(process.argv[4])),
+        config,
+      )
+    validateManifest(manifest, config, directory)
+    if (process.argv[2] === 'prepare-assets')
+      fs.writeFileSync(filename, JSON.stringify(manifest, null, 2) + '\n')
   } else assert.equal(process.argv[2], 'check')
   console.log(`Traffic release ${config.version}: validated`)
 }

@@ -3,6 +3,11 @@ on:
   push:
     tags: ['traffic-v*']
   workflow_dispatch:
+    inputs:
+      finalizeDraft:
+        description: 'Validate and publish the existing signed draft without rebuilding'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -10,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: startsWith(github.ref, 'refs/tags/traffic-v')
+    if: startsWith(github.ref, 'refs/tags/traffic-v') && !inputs.finalizeDraft
     runs-on: windows-latest
     timeout-minutes: 90
     permissions:
@@ -69,9 +74,37 @@ jobs:
         shell: bash
         run: |
           gh release download "$GITHUB_REF_NAME" --dir release-check --pattern latest.json --pattern '*setup.exe' --pattern '*.sig'
-          node scripts/traffic-release.mjs verify-assets release-check
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\")" > release-metadata.json
+          node scripts/traffic-release.mjs prepare-assets release-check release-metadata.json
+          gh release upload "$GITHUB_REF_NAME" release-check/latest.json --clobber
       - name: Publish update channel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+  finalize:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/traffic' && inputs.finalizeDraft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24.21.0'
+      - name: Validate existing signed draft and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          node scripts/traffic-release.mjs check
+          node --test scripts/traffic-release.test.mjs
+          TAG="traffic-v$(node -p "require('./traffic-release.json').version")"
+          git merge-base --is-ancestor "$TAG" origin/traffic
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\" and .draft == true)" > release-metadata.json
+          gh release download "$TAG" --dir release-check --pattern latest.json --pattern '*setup.exe' --pattern '*.sig'
+          node scripts/traffic-release.mjs prepare-assets release-check release-metadata.json
+          gh release upload "$TAG" release-check/latest.json --clobber
+          gh release edit "$TAG" --draft=false --latest

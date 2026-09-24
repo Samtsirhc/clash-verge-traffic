@@ -15,6 +15,8 @@ Versions use `UPSTREAM-traffic.REVISION`, for example `2.5.5-traffic.1` then `2.
 3. Push an immutable `traffic-vVERSION` tag from `traffic`. Traffic Release builds Windows x64, signs the installer with repository secrets, validates the draft release assets, then publishes the release and its updater manifest together.
 4. Never upload an unsigned installer or substitute an official installer into this channel. Never retag an already published version; increment the traffic revision instead.
 
+The publishing step converts the draft's GitHub API asset URLs into public download URLs, verifies asset ownership and signatures in the manifest, then publishes. If only this final metadata step fails after a signed build succeeds, dispatch Traffic Release on `traffic` with `finalizeDraft` enabled to validate and publish the existing draft without recompiling. This must only be used for a previously signed build of the current version.
+
 The required repository secrets are `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Back up both outside Git. Only the public key belongs in source. Losing the signing key requires another bootstrap installation. Keep the previous release available for rollback.
 
 ## Following upstream
