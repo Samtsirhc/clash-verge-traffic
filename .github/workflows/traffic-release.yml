@@ -1,0 +1,77 @@
+name: Traffic Release
+on:
+  push:
+    tags: ['traffic-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: traffic-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/traffic-v')
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      HUSKY: '0'
+      CARGO_INCREMENTAL: '0'
+      NODE_OPTIONS: '--max-old-space-size=4096'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Require a reviewed traffic commit
+        shell: bash
+        run: |
+          git fetch origin traffic
+          git merge-base --is-ancestor HEAD origin/traffic
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24.21.0'
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master
+        with:
+          toolchain: '1.98.1'
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: traffic-windows-x64-release
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/traffic-release.mjs check
+      - run: node --test scripts/traffic-release.test.mjs
+      - run: cargo test -p clash-verge-traffic --locked
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm exec eslint src/pages/traffic.tsx src/services/traffic.ts src/components/setting/mods/update-viewer.tsx --max-warnings 0
+      - run: pnpm prebuild x86_64-pc-windows-msvc
+      - name: Build signed draft
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Clash Verge Traffic ${{ github.ref_name }}'
+          releaseBody: 'Traffic Edition with persistent software traffic history. See TRAFFIC.md and the source tag for maintenance details.'
+          releaseDraft: true
+          prerelease: false
+          uploadUpdaterJson: true
+          uploadUpdaterSignatures: true
+          updaterJsonPreferNsis: true
+          tauriScript: pnpm
+          args: --target x86_64-pc-windows-msvc --bundles nsis
+      - name: Validate signed updater assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release download "$GITHUB_REF_NAME" --dir release-check --pattern latest.json --pattern '*setup.exe' --pattern '*.sig'
+          node scripts/traffic-release.mjs verify-assets release-check
+      - name: Publish update channel
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest

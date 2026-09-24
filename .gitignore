@@ -17,3 +17,11 @@ target
 .vfox
 .claude
 .zed
+
+# Local traffic history and update signing material
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.key
+*.key.pub
+.playwright-cli/

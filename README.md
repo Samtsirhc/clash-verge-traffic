@@ -1,3 +1,5 @@
+> **Traffic Edition — personal fork.** This repository maintains per-application traffic history and a dedicated signed Windows x64 update channel. It is not an official Clash Verge Rev release. See [TRAFFIC.md](TRAFFIC.md) for updates, maintenance, and migration. Upstream documentation follows below.
+
 <h1 align="center">
   <img src="./src-tauri/icons/icon.png" alt="Clash" width="128" />
   <br>

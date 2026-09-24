@@ -1,6 +1,6 @@
 [package]
 name = "clash-verge"
-version = "2.5.5"
+version = "2.5.5-traffic.1"
 description = "clash verge"
 authors = ["zzzgydi", "Tunglies", "wonfen", "MystiPanda"]
 license = "GPL-3.0-only"
@@ -32,6 +32,7 @@ identifier = "io.github.clash-verge-rev.clash-verge-rev"
 tauri-build = { version = "2.6.3", features = [] }
 
 [dependencies]
+semver = "1"
 clash-verge-traffic = { path = "../crates/clash-verge-traffic" }
 clash-verge-draft = { workspace = true }
 clash-verge-media-unlock = { workspace = true }

@@ -108,33 +108,29 @@ pub fn is_build_to_stable(current: &str, remote: &str) -> bool {
     !build.is_empty() && !base.contains('-') && base == remote.trim_start_matches('v')
 }
 
-/// Compares numeric version components after stripping version suffixes.
+/// Preserve traffic revision ordering when upstream's version number has not changed.
 fn version_lte(a: &str, b: &str) -> bool {
-    let parse = |v: &str| -> Vec<u64> {
-        v.trim_start_matches('v')
-            .split(['-', '+'])
-            .next()
-            .unwrap_or("0")
-            .split('.')
-            .filter_map(|part| part.parse::<u64>().ok())
-            .collect()
-    };
-
-    let a_parts = parse(a);
-    let b_parts = parse(b);
-    let len = a_parts.len().max(b_parts.len());
-
-    for i in 0..len {
-        let av = a_parts.get(i).copied().unwrap_or(0);
-        let bv = b_parts.get(i).copied().unwrap_or(0);
-        if av < bv {
-            return true;
-        }
-        if av > bv {
-            return false;
-        }
+    match (
+        semver::Version::parse(a.trim_start_matches('v')),
+        semver::Version::parse(b.trim_start_matches('v')),
+    ) {
+        (Ok(a), Ok(b)) => a <= b,
+        _ => true,
     }
-    true // equal
+}
+
+#[cfg(test)]
+mod traffic_version_tests {
+    use super::version_lte;
+    #[test]
+    fn traffic_revisions_keep_semver_order() {
+        assert!(!version_lte("2.5.5-traffic.2", "2.5.5-traffic.1"));
+        assert!(!version_lte("2.5.5-traffic.10", "2.5.5-traffic.2"));
+        assert!(version_lte("2.5.5-traffic.1", "2.5.5-traffic.2"));
+        assert!(version_lte("2.5.5-traffic.2", "2.5.5-traffic.2"));
+        assert!(!version_lte("2.5.6-traffic.1", "2.5.5-traffic.10"));
+        assert!(version_lte("invalid", "2.5.5-traffic.1"));
+    }
 }
 
 /// Maps UI language to one of the three NSIS translations, defaulting to English.
