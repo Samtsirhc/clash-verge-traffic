@@ -120,8 +120,7 @@ if (merge.status !== 0) {
       'sync-issue.txt',
     )
   }
-  console.log('Merge requires review; no update was published')
-  process.exit(0)
+  throw new Error('Merge requires review; no update was published: ' + files)
 }
 config.upstreamTag = tag
 config.version = tag.slice(1) + '-traffic.1'

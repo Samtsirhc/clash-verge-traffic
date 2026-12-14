@@ -1,8 +1,8 @@
 {
   "repository": "Samtsirhc/clash-verge-traffic",
   "upstream": "clash-verge-rev/clash-verge-rev",
-  "upstreamTag": "v2.5.5",
-  "version": "2.5.5-traffic.1",
+  "upstreamTag": "v2.5.10",
+  "version": "2.5.10-traffic.1",
   "channel": "traffic",
   "platform": "windows-x86_64",
   "manifestUrl": "https://github.com/Samtsirhc/clash-verge-traffic/releases/latest/download/latest.json"

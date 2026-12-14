@@ -17,17 +17,24 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: '24.21.0'
+          node-version: '26.13.0'
+      - name: Fetch the official release tag for channel verification
+        shell: bash
+        run: |
+          tag=$(node -p "require('./traffic-release.json').upstreamTag")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          git fetch --no-tags https://github.com/clash-verge-rev/clash-verge-rev.git "refs/tags/$tag:refs/tags/$tag"
+          git merge-base --is-ancestor "$tag" HEAD
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
       - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master
         with:
-          toolchain: '1.98.1'
+          toolchain: '1.99.1'
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - run: pnpm install --frozen-lockfile
         env:
           HUSKY: '0'
       - run: node scripts/traffic-release.mjs check
       - run: node --test scripts/traffic-release.test.mjs
-      - run: pnpm exec tsc --noEmit
+      - run: pnpm typecheck
       - run: pnpm exec eslint src/pages/traffic.tsx src/services/traffic.ts src/components/setting/mods/update-viewer.tsx --max-warnings 0
       - run: cargo test -p clash-verge-traffic --locked
