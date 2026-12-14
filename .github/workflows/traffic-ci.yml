@@ -36,5 +36,5 @@ jobs:
       - run: node scripts/traffic-release.mjs check
       - run: node --test scripts/traffic-release.test.mjs
       - run: pnpm typecheck
-      - run: pnpm exec eslint src/pages/traffic.tsx src/services/traffic.ts src/components/setting/mods/update-viewer.tsx --max-warnings 0
+      - run: pnpm exec eslint src/pages/traffic.tsx src/services/traffic.ts src/services/traffic-bindings.ts src/components/setting/mods/update-viewer.tsx --max-warnings 0
       - run: cargo test -p clash-verge-traffic --locked

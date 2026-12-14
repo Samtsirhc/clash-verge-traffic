@@ -125,13 +125,16 @@ mod app_init {
     }
 
     pub fn generate_handlers() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
+        fn traffic_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
+            tauri::generate_handler![
+                crate::core::traffic::traffic_report,
+                crate::core::traffic::traffic_status,
+                crate::core::traffic::traffic_app_icon,
+                crate::core::traffic::traffic_set_group,
+            ]
+        }
         let builder = crate::ipc::builder();
-        let traffic = tauri::generate_handler![
-            crate::core::traffic::traffic_report,
-            crate::core::traffic::traffic_status,
-            crate::core::traffic::traffic_app_icon,
-            crate::core::traffic::traffic_set_group,
-        ];
+        let traffic = traffic_handler();
         move |invoke: tauri::ipc::Invoke<tauri::Wry>| match invoke.message.command() {
             "traffic_report" | "traffic_status" | "traffic_app_icon" | "traffic_set_group" => traffic(invoke),
             _ => builder.invoke_handler()(invoke),
